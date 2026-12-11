@@ -6,6 +6,7 @@
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/sparkle_handtracker.py",
+      "python": "C:\\Users\\LENOVO\\.platformio\\penv\\Scripts\\python.exe",
       "console": "integratedTerminal"
     }
   ]
