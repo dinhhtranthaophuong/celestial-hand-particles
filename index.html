@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sparkle HandTracker — 3D Particle Gesture Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top-left controls & mini webcam preview -->
+  <div id="hud-top-left" class="hud-panel">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Sparkle HandTracker</span>
+    </div>
+    <div class="controls">
+      <button id="btn-camera" class="btn primary">Start Camera</button>
+      <button id="btn-hud" class="btn ghost" title="Toggle HUD (H)">Hide HUD</button>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label">Background</div>
+      <div class="theme-swatches" id="bg-swatches">
+        <button class="swatch active" data-bg="#030508" title="Deep Black" style="--c1:#030508;--c2:#0b111c"></button>
+        <button class="swatch" data-bg="#071024" title="Midnight Blue" style="--c1:#071024;--c2:#102247"></button>
+        <button class="swatch" data-bg="#140724" title="Deep Purple" style="--c1:#140724;--c2:#280e47"></button>
+        <button class="swatch" data-bg="#1a050b" title="Dark Crimson" style="--c1:#1a050b;--c2:#360a17"></button>
+        <button class="swatch" data-bg="#04170f" title="Dark Forest" style="--c1:#04170f;--c2:#0a3020"></button>
+        <label class="swatch custom-picker" title="Custom background color">
+          <input type="color" id="custom-color-bg" value="#030508" />
+          <span>+</span>
+        </label>
+      </div>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label">Light Streaks</div>
+      <div class="theme-swatches" id="theme-swatches">
+        <button class="swatch active" data-theme="emerald" title="Emerald Gold" style="--c1:#4af588;--c2:#ff5e2b"></button>
+        <button class="swatch" data-theme="cyber" title="Cyber Neon" style="--c1:#00f5d4;--c2:#f15bb5"></button>
+        <button class="swatch" data-theme="fire" title="Fire Phoenix" style="--c1:#ffbe0b;--c2:#ff006e"></button>
+        <button class="swatch" data-theme="ice" title="Frost Ice" style="--c1:#a8dadc;--c2:#4361ee"></button>
+        <button class="swatch" data-theme="sakura" title="Sakura" style="--c1:#ffccd5;--c2:#c9184a"></button>
+        <label class="swatch custom-picker" title="Custom light color">
+          <input type="color" id="custom-color-outer" value="#4af588" />
+          <span>+</span>
+        </label>
+      </div>
+      <div class="slider-row">
+        <label for="glow-slider">Glow</label>
+        <input type="range" id="glow-slider" min="0" max="2.5" step="0.05" value="0.95" />
+        <span id="glow-value" class="slider-value">0.95</span>
+      </div>
+      <div class="slider-row">
+        <label for="count-slider">Count</label>
+        <input type="range" id="count-slider" min="200" max="5000" step="100" value="2600" />
+        <span id="count-value" class="slider-value">2600</span>
+      </div>
+      <div class="slider-row">
+        <label for="spread-slider">Spread</label>
+        <input type="range" id="spread-slider" min="0.4" max="2.2" step="0.05" value="1.00" />
+        <span id="spread-value" class="slider-value">1.00</span>
+      </div>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label">Halo Ring</div>
+      <div class="theme-swatches" id="halo-swatches">
+        <button class="swatch active" data-halo-outer="#ffdf7a" data-halo-inner="#72f59e" title="Gold &amp; Emerald" style="--c1:#ffdf7a;--c2:#72f59e"></button>
+        <button class="swatch" data-halo-outer="#00f5d4" data-halo-inner="#9b5de5" title="Cyan &amp; Violet" style="--c1:#00f5d4;--c2:#9b5de5"></button>
+        <button class="swatch" data-halo-outer="#ffbe0b" data-halo-inner="#ff006e" title="Solar Flare" style="--c1:#ffbe0b;--c2:#ff006e"></button>
+        <button class="swatch" data-halo-outer="#a8dadc" data-halo-inner="#4361ee" title="Frost Ring" style="--c1:#a8dadc;--c2:#4361ee"></button>
+        <button class="swatch" data-halo-outer="#ffccd5" data-halo-inner="#ff4d6d" title="Rose Halo" style="--c1:#ffccd5;--c2:#ff4d6d"></button>
+        <label class="swatch custom-picker" title="Custom halo color">
+          <input type="color" id="custom-color-halo" value="#ffdf7a" />
+          <span>+</span>
+        </label>
+      </div>
+    </div>
+    <div id="webcam-wrapper" class="webcam-wrapper hidden">
+      <video id="webcam" autoplay playsinline muted></video>
+      <canvas id="hand-overlay"></canvas>
+    </div>
+  </div>
+
+  <!-- Bottom-center gesture status pill -->
+  <div id="gesture-pill" class="gesture-pill">
+    <span id="gesture-icon">✦</span>
+    <span id="gesture-label">Radiant Orb (Open Palm)</span>
+  </div>
+
+  <!-- Bottom-right gesture guide -->
+  <div id="hud-guide" class="hud-panel guide">
+    <div class="guide-title">Gesture Controls (or Keys 1–5)</div>
+    <ul>
+      <li data-mode="orb"><kbd>1</kbd> 🖐️ Open Palm — Radiant Orb</li>
+      <li data-mode="flow"><kbd>2</kbd> ☝️ 1–2 Fingers — Vortex Flow</li>
+      <li data-mode="galaxy"><kbd>3</kbd> 🤏 Pinch — Galaxy Belt</li>
+      <li data-mode="swirl"><kbd>4</kbd> ✊ Fist — Swirl Sphere</li>
+      <li data-mode="blades"><kbd>5</kbd> 🤟 3 Fingers (Thumb-Index-Pinky) — Celestial Blades</li>
+    </ul>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
