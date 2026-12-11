@@ -416,14 +416,65 @@ class ParticleEngine:
             x1 = px + dx * 2
             y1 = py + dy * 2
 
-        in_bounds = (px >= -20) & (px < w + 20) & (py >= -20) & (py < h + 20)
-        for i in np.nonzero(in_bounds)[0]:
-            c = (int(cols[i, 0]), int(cols[i, 1]), int(cols[i, 2]))
-            cv2.line(canvas, (int(x0[i]), int(y0[i])), (int(x1[i]), int(y1[i])), c, 2, cv2.LINE_AA)
-            if mode == "blades":
-                # Subtle cross-guard
-                gy = int(py[i] + 6)
-                cv2.line(canvas, (int(px[i] - 5), gy), (int(px[i] + 5), gy), c, 1, cv2.LINE_AA)
+        in_bounds = (px >= -30) & (px < w + 30) & (py >= -40) & (py < h + 40)
+        indices = np.nonzero(in_bounds)[0]
+
+        if mode == "blades":
+            # Cap drawn swords at ~480 for crisp readability & 60fps
+            max_swords = 480
+            if len(indices) > max_swords:
+                step = len(indices) // max_swords
+                indices = indices[::step][:max_swords]
+
+            scales = np.clip(9.0 / z[valid], 0.55, 1.85)
+            for i in indices:
+                cx = int(px[i])
+                cy = int(py[i])
+                sc = float(scales[i])
+                c = (int(cols[i, 0]), int(cols[i, 1]), int(cols[i, 2]))
+                core = (
+                    min(255, c[0] + 110),
+                    min(255, c[1] + 110),
+                    min(255, c[2] + 90),
+                )
+
+                tip_y = int(cy - 26 * sc)
+                shoulder_y = int(cy + 8 * sc)
+                guard_y = int(cy + 10 * sc)
+                pommel_y = int(cy + 20 * sc)
+                blade_w = max(2, int(3.2 * sc))
+                guard_w = max(5, int(9.5 * sc))
+
+                # Pointed sword blade polygon
+                blade_pts = np.array(
+                    [
+                        [cx, tip_y],
+                        [cx + blade_w, int(cy - 14 * sc)],
+                        [cx + blade_w, shoulder_y],
+                        [cx - blade_w, shoulder_y],
+                        [cx - blade_w, int(cy - 14 * sc)],
+                    ],
+                    dtype=np.int32,
+                )
+                cv2.fillConvexPoly(canvas, blade_pts, c, cv2.LINE_AA)
+                # Bright inner ridge along the blade
+                cv2.line(canvas, (cx, tip_y + 2), (cx, shoulder_y), core, max(1, int(1.4 * sc)), cv2.LINE_AA)
+                # Cross-guard
+                cv2.line(
+                    canvas,
+                    (cx - guard_w, guard_y),
+                    (cx + guard_w, guard_y),
+                    core,
+                    max(2, int(2.6 * sc)),
+                    cv2.LINE_AA,
+                )
+                # Hilt & glowing pommel
+                cv2.line(canvas, (cx, guard_y), (cx, pommel_y), c, max(1, int(2.0 * sc)), cv2.LINE_AA)
+                cv2.circle(canvas, (cx, pommel_y), max(2, int(2.2 * sc)), core, -1, cv2.LINE_AA)
+        else:
+            for i in indices:
+                c = (int(cols[i, 0]), int(cols[i, 1]), int(cols[i, 2]))
+                cv2.line(canvas, (int(x0[i]), int(y0[i])), (int(x1[i]), int(y1[i])), c, 2, cv2.LINE_AA)
 
         # Halo Ring in blades mode
         if self.blade_mix > 0.03:
