@@ -5,7 +5,7 @@
       "name": "Run Sparkle HandTracker",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/run_app.py",
+      "program": "${workspaceFolder}/sparkle_handtracker.py",
       "console": "integratedTerminal"
     }
   ]
