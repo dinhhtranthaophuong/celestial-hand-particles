@@ -5,8 +5,7 @@
       "name": "Run Sparkle HandTracker",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/sparkle_handtracker.py",
-      "python": "C:\\Users\\LENOVO\\.platformio\\penv\\Scripts\\python.exe",
+      "program": "${workspaceFolder}/run_app.py",
       "console": "integratedTerminal"
     }
   ]

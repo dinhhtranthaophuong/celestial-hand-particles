@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sparkle HandTracker — 3D Particle Display</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Minimal top-left bar -->
+  <div id="hud-top-left" class="hud-panel">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Sparkle HandTracker</span>
+    </div>
+    <div class="controls">
+      <button id="btn-controls" class="btn primary" title="Open Controls &amp; Camera Window">Controls &amp; Camera</button>
+      <button id="btn-hud" class="btn ghost" title="Toggle HUD (H)">Hide HUD</button>
+    </div>
+  </div>
+
+  <!-- Bottom-center gesture status pill -->
+  <div id="gesture-pill" class="gesture-pill">
+    <span id="gesture-icon">✦</span>
+    <span id="gesture-label">Radiant Orb (Open Palm)</span>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

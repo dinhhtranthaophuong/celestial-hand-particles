@@ -1,31 +1,31 @@
 # Sparkle HandTracker
 
-Pure Python Desktop 3D Particle Gesture Studio (Pygame + OpenCV + MediaPipe). No web browser, no Node.js, and no local server required.
+Real-time 3D particle gesture studio controlled by webcam hand tracking (Three.js + GLSL + UnrealBloomPass + MediaPipe HandLandmarker). No Node.js or third-party Python packages required.
 
-## 1. Installation
+## Quick Start
 
-```powershell
-python -m pip install -r requirements.txt
-```
+1. **Clone the repository:**
+   ```bash
+   git clone <your-repo-url>
+   cd "sparkle handtracker"
+   ```
 
-## 2. Run
+2. **Run the app:**
+   - **VS Code:** Open `run_app.py` and click **Run** (or press **`F5`**).
+   - **Terminal:**
+     ```bash
+     python run_app.py
+     ```
+   It automatically launches two standalone desktop windows side by side:
+   - **3D Particle Display** (`index.html`)
+   - **Controls & Camera** (`controls.html`) — includes **Start/Stop Camera**, live hand-skeleton preview, **Effect Mode (1–5)**, **Background**, and **Light Streaks** (colors, **Glow**, **Count**, **Spread**, **Speed**).
 
-* **VS Code:** Open `sparkle_handtracker.py` and click **Run** (or press **`F5`**).
-* **Terminal:**
-  ```powershell
-  python sparkle_handtracker.py
-  ```
-
-Running the script opens two desktop windows side by side:
-1. **3D Particle Display:** Clean full-viewport 3D particle canvas with OpenCV Gaussian bloom and status pill.
-2. **Controls & Camera Window:** Contains **Start/Stop Camera** + live webcam hand-skeleton preview, **Effect Mode (1–5)**, **Background**, **Light Streaks** (colors, **Glow**, **Count**, **Spread**), and **Halo Ring** color controls.
-
-## 3. Controls
+## Controls
 
 * **Webcam Hand Gestures:**
   1. **Open Palm (5 fingers):** Radiant Orb
   2. **1–2 Fingers:** Vortex Flow
   3. **Pinch (Thumb + Index):** Galaxy Belt
   4. **Fist:** Swirl Sphere
-  5. **3 Fingers (Thumb + Index + Pinky):** Celestial Blades & Halo
-* **Keyboard & Mouse:** Move mouse to guide particles when camera is off; press **`1`–`5`** to switch modes, **`H`** to toggle the status pill, and **`Esc`** or **`Q`** to quit.
+  5. **3 Fingers (Thumb + Index + Pinky):** Celestial Blades
+* **Keyboard & Mouse:** Move mouse to guide particles when camera is off; press **`1`–`5`** to switch modes and **`H`** to toggle the HUD.
