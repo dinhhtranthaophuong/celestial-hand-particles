@@ -55,9 +55,9 @@ const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.95,
-  0.55,
-  0.15
+  0.7,
+  0.45,
+  0.42
 );
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
@@ -73,7 +73,7 @@ const appState = {
   bg: '#030508',
   theme: 'emerald',
   glow: 0.95,
-  count: 2600,
+  count: 650,
   spread: 1.0,
   speed: 1.0
 };
@@ -113,6 +113,9 @@ channel.addEventListener('message', (e) => {
       handDetected = !!msg.detected;
       if (handDetected) {
         particles.setHandPosition(msg.x, msg.y);
+        if (typeof msg.dirX === 'number' && typeof msg.dirY === 'number') {
+          particles.setPointDirection(msg.dirX, msg.dirY);
+        }
         if (msg.mode && msg.mode !== currentMode) {
           setMode(msg.mode, false);
         }
@@ -166,8 +169,8 @@ channel.addEventListener('message', (e) => {
       particles.setColorTheme(...COLOR_THEMES.emerald);
       appState.glow = 0.95;
       bloomPass.strength = 0.95;
-      appState.count = 2600;
-      particles.setParticleCount(2600);
+      appState.count = 650;
+      particles.setParticleCount(650);
       appState.spread = 1.0;
       particles.setSpread(1.0);
       appState.speed = 1.0;
@@ -177,12 +180,22 @@ channel.addEventListener('message', (e) => {
   }
 });
 
+let lastMouseX = 0;
+let lastMouseY = 0;
+
 // Mouse fallback when no hand is detected
 window.addEventListener('pointermove', (e) => {
   if (handDetected) return;
   const nx = (e.clientX / window.innerWidth) * 2 - 1;
   const ny = -(e.clientY / window.innerHeight) * 2 + 1;
   particles.setHandPosition(nx * 0.7, ny * 0.7);
+  const dx = nx - lastMouseX;
+  const dy = ny - lastMouseY;
+  if (Math.hypot(dx, dy) > 0.004) {
+    particles.setPointDirection(dx, dy);
+  }
+  lastMouseX = nx;
+  lastMouseY = ny;
 });
 
 // Keyboard shortcuts (1-5 to switch modes, H to toggle HUD)

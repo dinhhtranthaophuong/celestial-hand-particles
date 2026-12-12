@@ -64,7 +64,9 @@ export class HandTracker {
       detected: false,
       mode: 'orb',
       x: 0,
-      y: 0
+      y: 0,
+      dirX: 1,
+      dirY: 0.35
     };
 
     this._pendingMode = 'orb';
@@ -132,19 +134,36 @@ export class HandTracker {
       const lm = result.landmarks[0];
       this.drawSkeleton(lm);
 
-      const cx = (lm[0].x + lm[9].x) * 0.5;
-      const cy = (lm[0].y + lm[9].y) * 0.5;
+      const useTip = this.state.mode === 'flow';
+      const cx = useTip ? lm[8].x : (lm[0].x + lm[9].x) * 0.5;
+      const cy = useTip ? lm[8].y : (lm[0].y + lm[9].y) * 0.5;
 
       const targetX = (0.5 - cx) * 2.0;
       const targetY = (0.5 - cy) * 2.0;
+      const lerpAmt = useTip ? 0.35 : 0.25;
 
-      this.state.x += (targetX - this.state.x) * 0.25;
-      this.state.y += (targetY - this.state.y) * 0.25;
+      this.state.x += (targetX - this.state.x) * lerpAmt;
+      this.state.y += (targetY - this.state.y) * lerpAmt;
+
+      // Pointing vector from index knuckle (5) to index fingertip (8)
+      const rawDx = -(lm[8].x - lm[5].x);
+      const rawDy = -(lm[8].y - lm[5].y);
+      const dLen = Math.hypot(rawDx, rawDy);
+      if (dLen > 0.02) {
+        const nx = rawDx / dLen;
+        const ny = rawDy / dLen;
+        this.state.dirX += (nx - this.state.dirX) * 0.22;
+        this.state.dirY += (ny - this.state.dirY) * 0.22;
+        const sLen = Math.hypot(this.state.dirX, this.state.dirY) || 1;
+        this.state.dirX /= sLen;
+        this.state.dirY /= sLen;
+      }
 
       const rawMode = classifyGesture(lm);
       if (rawMode === this._pendingMode) {
         this._pendingCount++;
-        if (this._pendingCount >= 3) {
+        // Require ~12 consistent frames before switching state to slow down gesture changes
+        if (this._pendingCount >= 12) {
           this.state.mode = rawMode;
         }
       } else {

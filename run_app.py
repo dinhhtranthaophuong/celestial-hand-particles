@@ -2,10 +2,10 @@ import functools
 import http.server
 import os
 import shutil
-import socketserver
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 
 
@@ -48,9 +48,9 @@ def find_browser():
 
 def main():
     handler = functools.partial(QuietHandler, directory=ROOT_DIR)
-    socketserver.TCPServer.allow_reuse_address = True
+    http.server.ThreadingHTTPServer.allow_reuse_address = True
 
-    with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as httpd:
         port = httpd.server_address[1]
         url = f"http://127.0.0.1:{port}"
 
@@ -67,6 +67,7 @@ def main():
             profile_dir = os.path.join(base_profile_dir, "SparkleHandTrackerProfile")
             os.makedirs(profile_dir, exist_ok=True)
             print(f"Opening Sparkle HandTracker windows ({url})...")
+            t0 = time.monotonic()
             main_proc = subprocess.Popen(
                 [
                     browser,
@@ -78,6 +79,8 @@ def main():
                     "--no-default-browser-check",
                 ]
             )
+            # Let the first window initialize the profile lock before opening controls
+            time.sleep(0.6)
             controls_proc = subprocess.Popen(
                 [
                     browser,
@@ -91,8 +94,15 @@ def main():
             )
             try:
                 main_proc.wait()
+                # If Chrome handed off to an already-running process and exited immediately,
+                # keep the server alive so the opened windows stay functional.
+                if time.monotonic() - t0 < 2.5:
+                    print(f"Running at {url} — Press Ctrl+C in terminal to stop.")
+                    while True:
+                        time.sleep(1)
             except KeyboardInterrupt:
-                main_proc.terminate()
+                if main_proc.poll() is None:
+                    main_proc.terminate()
             finally:
                 if controls_proc.poll() is None:
                     controls_proc.terminate()

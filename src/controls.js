@@ -90,7 +90,9 @@ function handLoop() {
     detected: hand.detected,
     mode: hand.mode,
     x: hand.x,
-    y: hand.y
+    y: hand.y,
+    dirX: hand.dirX,
+    dirY: hand.dirY
   });
   requestAnimationFrame(handLoop);
 }
